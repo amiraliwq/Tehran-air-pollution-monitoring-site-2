@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>سنجش آلودگی هوای تهران — لحظه‌ای</title>
+<style>
+  :root{
+    --bg-grad1:#0f1724;
+    --bg-grad2:#071025;
+    --card:#0f1724cc;
+    --glass: rgba(255,255,255,0.04);
+    --accent: #4dd0e1;
+    --glass-border: rgba(255,255,255,0.06);
+    --glass-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    font-family: "Vazirmatn", "Tahoma", "Segoe UI", Roboto, sans-serif;
+  }
+  html,body{
+    height:100%;
+    margin:0;
+    direction:rtl;
+    background:linear-gradient(135deg,var(--bg-grad1),var(--bg-grad2));
+    color:#e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  .container{
+    max-width:1100px;
+    margin:28px auto;
+    padding:18px;
+  }
+  .header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:68px;
+    height:68px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#1e3a8a,#06b6d4);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:20px;
+    box-shadow: 0 6px 20px rgba(3,7,18,0.6), inset 0 -6px 12px rgba(255,255,255,0.03);
+  }
+  h1{margin:0;font-size:20px}
+  .meta{
+    text-align:left;
+    color:#d7eaf0cc;
+    font-size:13px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+  }
+
+  /* card */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid var(--glass-border);
+    border-radius:14px;
+    padding:18px;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(6px) saturate(120%);
+  }
+
+  /* main AQI display */
+  .aqi-big{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  .aqi-value{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .aqi-circle{
+    width:150px;height:150px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:10px solid rgba(255,255,255,0.06);
+    font-size:36px;
+    font-weight:700;
+    min-width:150px;
+    min-height:150px;
+    text-align:center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), inset 0 -10px 20px rgba(255,255,255,0.02);
+  }
+  .aqi-text{
+    min-width:200px;
+  }
+  .status{
+    font-size:18px;
+    margin:0 0 6px 0;
+    font-weight:700;
+  }
+  .desc{
+    margin:0;color:#cfeaf3a6;font-size:14px;
+  }
+  .pollutants{
+    margin-top:12px;
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap:10px;
+  }
+  .poll{
+    padding:10px;border-radius:10px;background:var(--glass);
+    display:flex;justify-content:space-between;align-items:center;font-size:14px;
+  }
+
+  /* sidebar */
+  .sidebar-top{
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .clock{
+    text-align:center;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+    border:1px solid var(--glass-border);
+  }
+  .clock .time{font-size:22px;font-weight:700}
+  .clock .date{font-size:14px;color:#cfeaf3a0}
+
+  /* bar legend */
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .legend-item{display:flex;gap:8px;align-items:center;font-size:13px}
+  .legend-swatch{width:42px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,0.04)}
+  .last-upd{font-size:13px;color:#bcdfe7;margin-top:8px}
+
+  /* responsive */
+  @media (max-width:980px){
+    .grid{grid-template-columns: 1fr;}
+    .aqi-circle{width:120px;height:120px;min-width:120px;min-height:120px;font-size:30px}
+  }
+  @media (max-width:420px){
+    .logo{width:54px;height:54px;font-size:18px}
+    .aqi-circle{width:110px;height:110px;font-size:26px}
+    .pollutants{grid-template-columns:1fr}
+  }
+  /* colored small badges for pollutant values */
+  .badge{
+    padding:6px 8px;border-radius:8px;font-weight:700;font-size:13px;background:rgba(255,255,255,0.02);
+    border:1px solid rgba(255,255,255,0.04);
+  }
+
+  /* footer */
+  .footer{
+    margin-top:14px;color:#9fc9d4;font-size:13px;text-align:center;
+  }
+
+  /* nice transition for color changes */
+  .aqi-circle, .status, .badge { transition: all 400ms ease; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">تهران</div>
+        <div>
+          <h1>آلودگی هوای تهران — اندازه‌گیری لحظه‌ای</h1>
+          <div class="meta">داده‌ها از شبکه‌ی WAQI — نقطهٔ نمونه: @10653</div>
+        </div>
+      </div>
+      <div style="text-align:left">
+        <div id="localStatus" class="meta">وضعیت اتصال: <span id="onlineState">در حال بررسی…</span></div>
+        <div id="stationInfo" class="meta"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="aqi-big">
+          <div class="aqi-value">
+            <div id="aqiCircle" class="aqi-circle">--</div>
+            <div class="aqi-text">
+              <p id="aqiStatus" class="status">بارگذاری…</p>
+              <p id="aqiDesc" class="desc">داده‌ها در حال دریافت هستند. لطفاً صبر کنید.</p>
+              <div class="pollutants" id="pollutants">
+                <!-- pollutant items injected here -->
+              </div>
+            </div>
+          </div>
+
+          <div style="min-width:220px">
+            <div style="font-size:13px;color:#bfeaf6">شاخص کیفیت هوا (AQI)</div>
+            <div class="legend" id="legend">
+              <!-- legend injected -->
+            </div>
+            <div class="last-upd" id="lastUpdated">آخرین بروزرسانی: —</div>
+            <div style="margin-top:8px;color:#a9d9e4;font-size:13px">
+              محل: <span id="placeName">تهران</span><br/>
+              منبع: <a href="https://waqi.info" target="_blank" style="color:#cdeff7">WAQI</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer">طراحی زیبا و واکنش‌گرا — نمایش لحظه‌ای آلودگی هوای تهران</div>
+      </div>
+
+      <div class="card sidebar-top">
+        <div class="clock" role="timer" aria-live="polite">
+          <div style="font-size:13px;color:#cdeff7">زمان دقیق</div>
+          <div id="timeNow" class="time">--:--:--</div>
+          <div id="dateNow" class="date">—</div>
+        </div>
+
+        <div class="card" style="padding:12px;">
+          <div style="font-weight:700;margin-bottom:8px">راهنما رنگ‌ها</div>
+          <div class="legend" id="legendSmall"></div>
+          <div style="margin-top:10px;font-size:13px;color:#bfeaf6">تازه‌سازی خودکار: هر ۶۰ ثانیه</div>
+        </div>
+
+        <div class="card" style="padding:12px;">
+          <div style="font-weight:700;margin-bottom:8px">توضیحات وضعیت</div>
+          <div style="font-size:13px;color:#cfeff6">
+            <strong>خوب:</strong> هوا سالم برای عموم.<br/>
+            <strong>متوسط:</strong> افراد حساس مراقبت کنند.<br/>
+            <strong>ناسالم:</strong> کاهش فعالیت‌های بیرون‌ازخانه.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  Tehran AQI Viewer
+  - Fetches the API URL provided by the user
+  - Displays AQI, color-coded status, pollutant concentrations
+  - Shows Persian (Jalali) date and local time, updates every second
+  - Auto refresh of API every 60 seconds
+*/
+
+const API_URL = "https://api.waqi.info/feed/@10653/?token=4d8030558ee62f860bcda7975ed25b9a5db4eed3";
+
+const aqiCircle = document.getElementById('aqiCircle');
+const aqiStatus = document.getElementById('aqiStatus');
+const aqiDesc = document.getElementById('aqiDesc');
+const pollutantsDiv = document.getElementById('pollutants');
+const lastUpdated = document.getElementById('lastUpdated');
+const placeName = document.getElementById('placeName');
+const onlineState = document.getElementById('onlineState');
+const stationInfo = document.getElementById('stationInfo');
+
+const legendRoot = document.getElementById('legend');
+const legendSmall = document.getElementById('legendSmall');
+
+// AQI ranges, colors and Persian labels
+const AQI_LEVELS = [
+  {max:50,  color:'#16a34a', label:'خوب'},
+  {max:100, color:'#eab308', label:'متوسط'},
+  {max:150, color:'#f97316', label:'ناسالم برای افراد حساس'},
+  {max:200, color:'#ef4444', label:'ناسالم'},
+  {max:300, color:'#7c3aed', label:'بسیار ناسالم'},
+  {max:500, color:'#7f1d1d', label:'خطرناک'}
+];
+
+// build legend UI
+function buildLegend(){
+  legendRoot.innerHTML = '';
+  legendSmall.innerHTML = '';
+  let prevLow = 0;
+  AQI_LEVELS.forEach(l=>{
+    const el = document.createElement('div');
+    el.className='legend-item';
+    const sw = document.createElement('div');
+    sw.className='legend-swatch';
+    sw.style.background = l.color;
+    el.appendChild(sw);
+    const txt = document.createElement('div');
+    txt.innerHTML = `${numToFa(prevLow+1)} - ${numToFa(l.max)} <div style="font-size:12px;color:#cfeaf3">${l.label}</div>`;
+    el.appendChild(txt);
+    legendRoot.appendChild(el);
+
+    const small = el.cloneNode(true);
+    legendSmall.appendChild(small);
+
+    prevLow = l.max;
+  });
+}
+buildLegend();
+
+// helper: convert digits to Persian digits
+function numToFa(n){
+  try {
+    // using Intl for locale digits
+    return (''+n).toLocaleString('fa-IR');
+  } catch(e){
+    const map = {'0':'۰','1':'۱','2':'۲','3':'۳','4':'۴','5':'۵','6':'۶','7':'۷','8':'۸','9':'۹','-':'-'};
+    return String(n).split('').map(ch=>map[ch]??ch).join('');
+  }
+}
+
+// determine color and label from AQI value
+function aqiToColorLabel(aqi){
+  if (aqi === null || aqi === undefined || isNaN(aqi)) return {color:'#9aa4ad', label:'نامشخص'};
+  for (let i=0;i<AQI_LEVELS.length;i++){
+    if (aqi <= AQI_LEVELS[i].max) return {color:AQI_LEVELS[i].color, label:AQI_LEVELS[i].label};
+  }
+  return {color:'#3b083b', label:'خطرناک'};
+}
+
+// convert pollutant keys from API to friendly Persian names
+const POLLUTANT_NAMES = { 'pm25':'ذرات کمتر از ۲.۵µm (PM2.5)', 'pm10':'ذرات کمتر از ۱۰µm (PM10)', 'o3':'ازن (O₃)', 'no2':'دی‌اکسید نیتروژن (NO₂)', 'so2':'دی‌اکسید گوگرد (SO₂)', 'co':'مونوکسید کربن (CO)' };
+
+// update pollutant panel
+function updatePollutants(iaqi){
+  pollutantsDiv.innerHTML = '';
+  // order we want to show
+  const order = ['pm25','pm10','o3','no2','so2','co'];
+  order.forEach(k=>{
+    const v = iaqi && iaqi[k] ? iaqi[k].v : null;
+    const container = document.createElement('div');
+    container.className='poll';
+    const left = document.createElement('div');
+    left.innerHTML = POLLUTANT_NAMES[k] ?? k;
+    const right = document.createElement('div');
+    const badge = document.createElement('div');
+    badge.className='badge';
+    badge.textContent = v !== null && v !== undefined ? `${numToFa(v)}` : '—';
+    right.appendChild(badge);
+    container.appendChild(left);
+    container.appendChild(right);
+    pollutantsDiv.appendChild(container);
+  });
+}
+
+// format a time string to Persian with jalali date
+function formatPersianDateTime(dateObj){
+  // Try to use Intl with Persian calendar if available
+  try {
+    const time = dateObj.toLocaleTimeString('fa-IR');
+    // attempt jalali date using u-ca-persian
+    let date;
+    try {
+      date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(dateObj);
+    } catch(e){
+      date = new Intl.DateTimeFormat('fa-IR', { weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(dateObj);
+    }
+    return {time, date};
+  } catch(e){
+    // fallback simple
+    return {time: dateObj.toLocaleTimeString(), date: dateObj.toLocaleDateString()};
+  }
+}
+
+// update clock UI every second
+function startClock(){
+  function tick(){
+    const now = new Date();
+    const p = formatPersianDateTime(now);
+    document.getElementById('timeNow').textContent = p.time;
+    document.getElementById('dateNow').textContent = p.date;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+startClock();
+
+// fetch API and update UI
+async function fetchAQI(){
+  try {
+    onlineState.textContent = navigator.onLine ? 'آنلاین' : 'آفلاین';
+    const res = await fetch(API_URL, { cache:'no-store' });
+    if (!res.ok) throw new Error('network response not ok');
+    const js = await res.json();
+    if (!js || typeof js !== 'object') throw new Error('invalid json');
+    if (js.status !== 'ok' && js.status !== 'ok') {
+      // WAQI sometimes returns "error"
+      aqiStatus.textContent = 'خطا در دریافت داده';
+      aqiDesc.textContent = js.data && js.data ? JSON.stringify(js.data) : 'پاسخ نامعتبر';
+      return;
+    }
+
+    const data = js.data;
+    const aqi = (data && typeof data.aqi === 'number') ? data.aqi : (data && data.aqi ? Number(data.aqi) : null);
+
+    // station info
+    if (data.city && data.city.name) placeName.textContent = data.city.name + ' ';
+    if (data.attributions && data.attributions.length){
+      const st = data.attributions.map(a=>a.name || a.url || a.logo).join(', ');
+      stationInfo.innerHTML = `منبع: ${st}`;
+    }
+
+    // set AQI big circle
+    aqiCircle.textContent = aqi !== null && !isNaN(aqi) ? numToFa(aqi) : '—';
+    const cl = aqiToColorLabel(aqi);
+    aqiCircle.style.borderColor = cl.color;
+    aqiCircle.style.boxShadow = `0 10px 30px ${hexToRgba(cl.color,0.18)}`;
+    aqiCircle.style.background = `linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))`;
+
+    aqiStatus.textContent = cl.label;
+    aqiStatus.style.color = cl.color;
+    // description with recommendation
+    let rec = '';
+    if (aqi === null || isNaN(aqi)) rec = 'مقدار AQI مشخص نیست.';
+    else if (aqi <= 50) rec = 'هوا خوب است. می‌توانید فعالیت‌های خارج از منزل را با خیال راحت انجام دهید.';
+    else if (aqi <= 100) rec = 'کیفیت هوا در حد متوسط است. افراد حساس احتیاط کنند.';
+    else if (aqi <= 150) rec = 'برای افراد حساس مناسب نیست؛ فعالیت شدید بیرون را کاهش دهید.';
+    else if (aqi <= 200) rec = 'هوا ناسالم است؛ افراد حساس و کودکان در خانه بمانند.';
+    else if (aqi <= 300) rec = 'هوا بسیار ناسالم است؛ از تردد غیرضروری خودداری کنید.';
+    else rec = 'هوا خطرناک است؛ اکثراً در خانه بمانید و از ماسک مناسب استفاده کنید.';
+
+    aqiDesc.textContent = rec;
+
+    // pollutants (data.iaqi)
+    updatePollutants(data.iaqi);
+
+    // last updated: prefer data.time.s if available else now
+    let timeStr = '';
+    if (data.time && data.time.s) {
+      // WAQI time is usually like "2025-06-01 11:00:00"
+      const t = new Date(data.time.s + 'Z'); // append Z => treat as UTC; sometimes WAQI returns local tz - but we fallback
+      const p = formatPersianDateTime(t);
+      timeStr = `${p.date} — ${p.time}`;
+    } else {
+      const now = new Date();
+      const p = formatPersianDateTime(now);
+      timeStr = `${p.date} — ${p.time}`;
+    }
+    lastUpdated.textContent = 'آخرین بروزرسانی: ' + timeStr;
+
+  } catch (err){
+    console.error('fetch error', err);
+    aqiStatus.textContent = 'خطا در دریافت داده';
+    aqiDesc.textContent = 'خطا در ارتباط با سرویس — لطفاً اتصال اینترنت یا CORS را بررسی کنید.';
+    lastUpdated.textContent = 'آخرین بروزرسانی: —';
+  }
+}
+
+// small helper to convert hex color to rgba
+function hexToRgba(hex, alpha=1){
+  let c = hex.replace('#','');
+  if (c.length===3) c = c.split('').map(ch=>ch+ch).join('');
+  const r = parseInt(c.substring(0,2),16);
+  const g = parseInt(c.substring(2,4),16);
+  const b = parseInt(c.substring(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// initial fetch and interval
+fetchAQI();
+setInterval(fetchAQI, 60*1000); // every 60s
+
+// show online state updates
+window.addEventListener('online', ()=> { onlineState.textContent = 'آنلاین'; });
+window.addEventListener('offline', ()=> { onlineState.textContent = 'آفلاین'; });
+
+// Accessibility: focusable updates
+aqiCircle.setAttribute('aria-live','polite');
+
+// end of script
+</script>
+</body>
+</html>
